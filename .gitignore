@@ -1,0 +1,8 @@
+# Compiled XSM output
+*.xsm
+
+# XSM disk images
+*.xfs
+
+# OS build artifacts
+*.o

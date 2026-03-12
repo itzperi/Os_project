@@ -1,0 +1,37 @@
+backup;
+
+R0 = [29697];
+R1 = 14336 + R0 * 16;
+
+if ([R1 + 4] == 2) then
+    [R1 + 4] = 1;
+endif;
+
+[R1 + 12] = SP / 512;
+[R1 + 13] = SP % 512;
+
+R2 = R0;
+R3 = 0;
+
+R0 = (R0 + 1) % 16;
+while (R0 != R2 && R3 == 0) do
+    R4 = 14336 + R0 * 16;
+    if ([R4 + 4] == 1 || [R4 + 4] == 3) then
+        [R4 + 4] = 2;
+        PTBR = [R4 + 7];
+        PTLR = [R4 + 8];
+        [29697] = R0;
+        SP = [R4 + 12] * 512 + [R4 + 13];
+        R3 = 1;
+    endif;
+    if (R3 == 0) then
+        R0 = (R0 + 1) % 16;
+    endif;
+endwhile;
+
+if (R3 == 0) then
+    [R1 + 4] = 2;
+endif;
+
+restore;
+ireturn;

@@ -1,0 +1,44 @@
+type
+    Share
+    {
+        decl
+            int x;
+        enddecl
+    }
+endtype
+
+decl
+    int myVal, pid, retval;
+enddecl
+
+int main()
+{
+    decl
+        int myVal, pid, retval;
+    enddecl
+
+    begin
+        myVal = 100;
+        retval = exposcall("Write", -2, "Process 1 writing 100 to vaddr 3072");
+
+        pid = exposcall("Fork");
+
+        if (pid != 0) then
+            retval = exposcall("Write", -2, "Parent waiting for child...");
+
+            if (myVal == 100) then
+                retval = exposcall("Write", -2, "ISOLATION OK: Parent still sees 100");
+            else
+                retval = exposcall("Write", -2, "ISOLATION FAILED: Parent value corrupted");
+            endif;
+
+            retval = exposcall("Exit");
+        else
+            myVal = 200;
+            retval = exposcall("Write", -2, "Process 2 writing 200 to vaddr 3072");
+            retval = exposcall("Exit");
+        endif;
+
+        return 0;
+    end
+}

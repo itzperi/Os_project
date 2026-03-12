@@ -1,0 +1,63 @@
+backup;
+
+R0 = EC;
+R1 = EPN;
+R2 = EMA;
+
+R3 = [14336 + ([29697]) * 16 + 1];
+
+if (R0 == 1) then
+    print "ILLEGAL INSTRUCTION";
+    print "PID:";
+    print R3;
+    [14336 + R3 * 16 + 4] = 9;
+endif;
+
+if (R0 == 2) then
+    print "PAGE FAULT";
+    print "PID:";
+    print R3;
+    print "VPage:";
+    print R1;
+    [14336 + R3 * 16 + 4] = 9;
+endif;
+
+if (R0 == 3) then
+    print "ARITHMETIC EXCEPTION";
+    print "PID:";
+    print R3;
+    [14336 + R3 * 16 + 4] = 9;
+endif;
+
+if (R0 == 4) then
+    print "ILLEGAL MEM ACCESS";
+    print "PID:";
+    print R3;
+    [14336 + R3 * 16 + 4] = 9;
+endif;
+
+R4 = [29697];
+R5 = R4;
+R6 = 0;
+
+R4 = (R4 + 1) % 16;
+while (R4 != R5 && R6 == 0) do
+    R7 = 14336 + R4 * 16;
+    if ([R7 + 4] == 1 || [R7 + 4] == 3) then
+        [R7 + 4] = 2;
+        PTBR = [R7 + 7];
+        PTLR = [R7 + 8];
+        [29697] = R4;
+        SP = [R7 + 12] * 512 + [R7 + 13];
+        R6 = 1;
+    endif;
+    R4 = (R4 + 1) % 16;
+endwhile;
+
+if (R6 == 0) then
+    print "NO READY PROCESS";
+    halt;
+endif;
+
+restore;
+ireturn;
